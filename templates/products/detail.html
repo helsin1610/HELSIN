@@ -1,0 +1,161 @@
+{% extends 'base.html' %}{% load store_extras %}
+
+{% block title %}{{ product.name }} | HELSIN{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs section-wrap" aria-label="مسیر صفحه">
+    <a href="{% url 'home' %}">خانه</a>
+    <span>/</span>
+    <a href="{% url 'products:catalog' %}">فروشگاه</a>
+    <span>/</span>
+    <span>{{ product.name }}</span>
+</nav>
+
+<section class="detail-layout section-wrap">
+    <div class="detail-media">
+        <div class="detail-image">
+            {% if product.image_src %}
+                <img src="{{ product.image_src }}" alt="{{ product.image_description }}" id="main-product-image" width="640" height="711">
+            {% else %}
+                <div class="product-placeholder detail-placeholder" role="img" aria-label="تصویر محصول در دسترس نیست">
+                    <span class="placeholder-monogram">H.</span>
+                    <span class="placeholder-type">{{ product.category.name }}</span>
+                    <span class="placeholder-botanical">✳</span>
+                </div>
+            {% endif %}
+        </div>
+        {% if gallery %}
+        <ul class="gallery-thumbs" aria-label="گالری تصاویر">
+            {% if product.image_src %}<li><button type="button" class="thumb-button" data-full="{{ product.image_src }}" aria-label="تصویر اصلی"><img src="{{ product.image_src }}" alt="" loading="lazy" width="72" height="80"></button></li>{% endif %}
+            {% for img in gallery %}<li><button type="button" class="thumb-button" data-full="{{ img.image.url }}" aria-label="تصویر {{ forloop.counter }}"><img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" loading="lazy" width="72" height="80"></button></li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if product.is_sample_data %}<p class="sample-note">تصویر و اطلاعات این محصول نمونهٔ آموزشی است.</p>{% endif %}
+    </div>
+
+    <div class="detail-copy">
+        <span class="eyebrow">{{ product.category.name }} / HELSIN EDIT</span>
+        <h1>{{ product.name }}</h1>
+        {% if product.brand %}<p class="detail-brand">برند: <a href="{% url 'products:catalog' %}?brand={{ product.brand.slug }}">{{ product.brand.name }}</a>{% if product.sku %} · کد محصول: <bdi>{{ product.sku }}</bdi>{% endif %}</p>{% endif %}
+        {% if summary.count %}<p class="rating-line"><a href="#reviews">{{ summary.average|stars }} <span class="rating-count">{{ summary.average|floatformat:1|fa_digits }} از ۵ ({{ summary.count|fa_digits }} نظر)</span></a></p>{% endif %}
+
+        <div class="detail-price">
+            {% if product.old_price %}
+                <del>{{ product.old_price|money }} {{ currency_label }}</del>
+                <span class="discount-chip">{{ product.discount_percent|fa_digits }}٪ تخفیف</span>
+            {% endif %}
+            <strong>{{ product.price|money }} <small>{{ currency_label }}</small></strong>
+        </div>
+
+        <div class="detail-rule"></div>
+
+        <p class="delivery-note stock-line {% if product.stock > 0 %}in-stock{% else %}out-of-stock{% endif %}">
+            {% if product.stock > 5 %}
+                موجود در انبار
+            {% elif product.stock > 0 %}
+                فقط {{ product.stock|fa_digits }} عدد در انبار باقی مانده است
+            {% else %}
+                این محصول فعلاً ناموجود است.
+            {% endif %}
+        </p>
+
+        <p class="detail-description">
+            {{ product.description|linebreaksbr }}
+        </p>
+
+        {% if specs %}
+        <table class="spec-table" aria-label="مشخصات محصول"><tbody>
+            {% for key, value in specs %}<tr><th scope="row">{{ key }}</th><td>{{ value }}</td></tr>{% endfor %}
+            {% if product.manufacturer %}<tr><th scope="row">سازنده</th><td>{{ product.manufacturer }}</td></tr>{% endif %}
+        </tbody></table>
+        {% endif %}
+
+        <div class="detail-note">
+            <span>✳</span>
+            <p>
+                انتخابی برای روتین شخصی تو. پیش از استفاده، توضیحات و
+                ترکیبات درج‌شده روی بسته‌بندی محصول را بررسی کن.
+            </p>
+        </div>
+
+        {% if product.stock > 0 %}
+            <form method="post"
+                  action="{% url 'products:cart_add' product.id %}"
+                  class="add-cart-form">
+                {% csrf_token %}
+                <label>
+                    تعداد
+                    <input type="number" name="quantity" value="1"
+                           min="1" max="{{ product.stock }}">
+                </label>
+                <button class="button button-dark detail-cta" type="submit">
+                    افزودن به سبد خرید <span>↙</span>
+                </button>
+            </form>
+        {% else %}
+            <p>این محصول فعلاً برای خرید در دسترس نیست.</p>
+        {% endif %}
+
+        <div class="detail-actions">
+            <form method="post" action="{% url 'engagement:compare_add' product.id %}" class="inline-form">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="button button-outline small-button">{% if in_compare %}در فهرست مقایسه است{% else %}⇄ افزودن به مقایسه{% endif %}</button></form>
+            {% if user.is_authenticated %}<form method="post" action="{% url 'engagement:favorite_toggle' product.id %}" class="inline-form">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="button button-outline small-button" aria-pressed="{% if is_favorite %}true{% else %}false{% endif %}">{% if is_favorite %}♥ حذف از علاقه‌مندی‌ها{% else %}♡ افزودن به علاقه‌مندی‌ها{% endif %}</button></form>{% endif %}
+        </div>
+
+        <a href="mailto:hello@helsin.example?subject=سوال درباره {{ product.name|urlencode }}"
+           class="text-button">پرسش درباره محصول</a>
+
+        <p class="delivery-note">
+            ◇ بسته‌بندی با دقت &nbsp; · &nbsp; ◇ پشتیبانی مشتریان
+        </p>
+    </div>
+</section>
+
+<section class="section-wrap reviews-section" id="reviews" aria-labelledby="reviews-title">
+    <div class="section-heading"><div><span class="eyebrow">CUSTOMER REVIEWS</span><h2 id="reviews-title">نظرات مشتریان</h2></div></div>
+    <div class="reviews-layout">
+        <div class="review-list">
+            {% for review in reviews %}
+            <article class="review-card">
+                <header><strong>{{ review.user.username }}</strong>{% if review.is_verified_purchase %}<span class="verified-chip">خریدار تأییدشده</span>{% endif %}<span class="review-stars" aria-label="امتیاز {{ review.rating }} از ۵">{{ review.rating|stars }}</span></header>
+                {% if review.title %}<h3>{{ review.title }}</h3>{% endif %}
+                <p>{{ review.body|linebreaksbr }}</p>
+                <time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:'Y/m/d' }}</time>
+            </article>
+            {% empty %}
+            <p class="soft-note">هنوز نظری ثبت نشده است. اولین نفر باش!</p>
+            {% endfor %}
+        </div>
+        <aside class="review-form-box">
+            <h3>نظر خودت را بنویس</h3>
+            {% if not user.is_authenticated %}
+                <p class="soft-note">برای ثبت نظر <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">وارد شو</a>.</p>
+            {% elif my_review %}
+                <p class="soft-note">نظر شما ثبت شده است{% if my_review.status == 'pending' %} و پس از تأیید مدیر نمایش داده می‌شود{% elif my_review.status == 'rejected' %}، اما تأیید نشد{% endif %}.</p>
+            {% else %}
+                <form method="post" action="{% url 'engagement:review_create' product.id %}" class="review-form">{% csrf_token %}
+                    <label>امتیاز<select name="rating" required><option value="">انتخاب کنید</option>{% for n in "54321" %}<option value="{{ n }}">{{ n|fa_digits }} از ۵</option>{% endfor %}</select></label>
+                    <label>عنوان (اختیاری)<input name="title" maxlength="100"></label>
+                    <label>متن نظر<textarea name="body" rows="4" minlength="10" maxlength="1500" required></textarea></label>
+                    <button class="button button-dark" type="submit">ثبت نظر</button>
+                </form>
+            {% endif %}
+        </aside>
+    </div>
+</section>
+
+{% if related %}
+<section class="product-section section-wrap">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">YOU MAY ALSO LIKE</span>
+            <h2>محصولات مرتبط</h2>
+        </div>
+    </div>
+    <div class="product-grid">
+        {% for product in related %}
+            {% include 'products/partials/product_card.html' with product=product %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

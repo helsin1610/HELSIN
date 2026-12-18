@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% load store_extras %}{% block title %}سبد خرید | HELSIN{% endblock %}{% block content %}<section class="section-wrap page-intro"><span class="eyebrow">YOUR SELECTION</span><h1>سبد خرید</h1><p>انتخاب‌هایت را بررسی کن و ادامه بده.</p></section>
+<section class="section-wrap cart-page">{% if items %}
+<div class="cart-list">{% for item in items %}<article class="cart-row{% if item.problem %} has-problem{% endif %}"><a href="{{ item.product.get_absolute_url }}" class="cart-thumb">{% if item.product.image_src %}<img src="{{ item.product.image_src }}" alt="{{ item.product.image_description }}" loading="lazy" width="100" height="133">{% endif %}</a><div class="cart-row-info"><a href="{{ item.product.get_absolute_url }}"><h3>{{ item.product.name }}</h3></a><p>{{ item.product.price|money }} {{ currency_label }}</p>{% if item.problem %}<p class="field-error" role="alert">{{ item.problem }}</p>{% endif %}<div class="cart-row-actions"><form method="post" action="{% url 'products:cart_update' item.product.id %}" class="quantity-form">{% csrf_token %}<label class="sr-only" for="qty-{{ item.product.id }}">تعداد {{ item.product.name }}</label><input id="qty-{{ item.product.id }}" type="number" name="quantity" min="0" max="{{ item.product.stock }}" value="{{ item.quantity }}"><button class="text-button" type="submit">به‌روزرسانی</button></form><form method="post" action="{% url 'products:cart_remove' item.product.id %}" class="inline-form">{% csrf_token %}<button class="text-button danger-action" type="submit" aria-label="حذف {{ item.product.name }} از سبد">حذف</button></form></div></div><strong>{{ item.line_total|money }} {{ currency_label }}</strong></article>{% endfor %}</div>
+<aside class="cart-summary" aria-label="خلاصه سفارش">
+<h2>خلاصه سفارش</h2>
+<p><span>جمع اقلام</span><strong>{{ quote.subtotal|money }} {{ currency_label }}</strong></p>
+{% if quote.discount %}<p class="discount-line"><span>تخفیف ({{ coupon_code }})</span><strong>−{{ quote.discount|money }} {{ currency_label }}</strong></p>{% endif %}
+<p><span>هزینه ارسال</span><strong>{% if quote.shipping_fee %}{{ quote.shipping_fee|money }} {{ currency_label }}{% else %}رایگان{% endif %}</strong></p>
+<hr>
+<p class="grand-total"><span>مبلغ قابل پرداخت</span><strong>{{ quote.total|money }} {{ currency_label }}</strong></p>
+<small>هزینهٔ ارسال و تخفیف‌ها فقط در سمت سرور محاسبه می‌شوند. روش ارسال را در مرحلهٔ بعد انتخاب می‌کنی (مقادیر نمونهٔ آموزشی).</small>
+<form method="post" action="{% url 'products:cart_coupon' %}" class="coupon-form">{% csrf_token %}
+{% if coupon_code and not quote.coupon_error %}<p class="coupon-applied">کد «{{ coupon_code }}» اعمال شده است.</p><input type="hidden" name="action" value="remove"><button class="text-button" type="submit">حذف کد تخفیف</button>
+{% else %}<label for="coupon-code">کد تخفیف</label><div class="coupon-row"><input id="coupon-code" name="code" maxlength="40" autocomplete="off" placeholder="مثلاً WELCOME10"><button class="button button-outline small-button" type="submit">اعمال</button></div>{% endif %}
+</form>
+{% if has_problems %}<p class="field-error" role="alert">ابتدا مشکل موجودی اقلام بالا را برطرف کن.</p>{% else %}<a class="button button-dark" href="{% url 'products:checkout' %}">ادامه و ثبت سفارش ↙</a>{% endif %}
+</aside>
+{% else %}<div class="empty-state"><span>✳</span><h2>سبد خریدت هنوز خالی است</h2><p>چند انتخاب دوست‌داشتنی به آن اضافه کن.</p><a class="button button-dark" href="{% url 'products:catalog' %}">رفتن به فروشگاه</a></div>{% endif %}</section>{% endblock %}

@@ -1,0 +1,24 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f3ed"><meta name="description" content="هلسین؛ انتخابی دقیق برای آیین زیبایی روزمره شما.">
+<title>{% block title %}HELSIN | هلسین{% endblock %}</title>
+<link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}"><link rel="stylesheet" href="{% static 'css/extras.css' %}"><script defer src="{% static 'js/main.js' %}"></script>{% block extra_head %}{% endblock %}
+</head><body>
+<a class="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
+<div class="announcement">آیین زیبایی تو، با انتخاب‌هایی که دوستشان داری <span>✳</span> ارسال رایگان برای سفارش‌های بالای ۲ میلیون تومان</div>
+<header class="site-header"><div class="header-inner">
+<button class="menu-toggle" aria-label="باز کردن منو" aria-expanded="false" aria-controls="main-nav">☰</button>
+<a class="wordmark" href="{% url 'home' %}" aria-label="صفحه اصلی هلسین">HELSIN<span class="wordmark-dot">.</span><small>BEAUTY, CURATED.</small></a>
+<nav class="main-nav" id="main-nav" aria-label="منوی اصلی"><a href="{% url 'home' %}">خانه</a><a href="{% url 'products:catalog' %}">همه محصولات</a><a href="{% url 'products:catalog' %}?sort=newest">تازه‌رسیده‌ها</a><a href="{% url 'products:catalog' %}?category=skincare">مراقبت پوست</a><a href="{% url 'products:catalog' %}?category=makeup">آرایش</a><a href="{% url 'agent:chat_page' %}">دستیار هلسین</a></nav>
+<div class="header-actions"><a class="search-link" href="{% url 'products:catalog' %}" aria-label="جست‌وجوی محصولات">⌕</a><a class="account-link" href="{% url 'engagement:compare' %}">مقایسه{% if compare_count %} <span class="count-badge">{{ compare_count }}</span>{% endif %}</a>{% if user.is_authenticated %}<a class="account-link" href="{% url 'engagement:favorites' %}">علاقه‌مندی‌ها</a>{% endif %}<a class="account-link" href="{% url 'products:cart' %}">سبد خرید{% if cart_count %} <span class="count-badge">{{ cart_count }}</span>{% endif %}</a>{% if user.is_authenticated %}<a class="account-link" href="{% url 'products:my_orders' %}">سفارش‌های من</a>{% if user.is_staff %}<a class="account-link" href="{% url 'dashboard:home' %}">مدیریت</a>{% endif %}<span class="welcome-user">سلام، {{ user.username }}</span><form action="{% url 'accounts:logout' %}" method="post" class="inline-form">{% csrf_token %}<button class="text-button">خروج</button></form>{% else %}<a class="account-link" href="{% url 'accounts:login' %}">ورود / عضویت</a>{% endif %}</div>
+</div></header>
+<div class="messages" aria-live="polite">{% for message in messages %}<p class="message {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}</div>
+<main id="main-content">{% block content %}{% endblock %}</main>
+<footer class="site-footer"><div class="footer-top"><div><a class="wordmark footer-wordmark" href="{% url 'home' %}">HELSIN<span class="wordmark-dot">.</span><small>BEAUTY, CURATED.</small></a><p class="footer-about">زیبایی، قرار نیست پیچیده باشد.<br>انتخاب‌هایی دقیق برای لحظه‌های خودت.</p></div><div><h3>دسترسی سریع</h3><a href="{% url 'products:catalog' %}">فروشگاه</a><a href="{% url 'agent:chat_page' %}">دستیار هوشمند</a><a href="{% url 'accounts:login' %}">حساب کاربری</a></div><div><h3>در تماس باش</h3><p>برای خبرهای تازه و پیشنهادهای هلسین</p><a href="mailto:hello@helsin.example">hello@helsin.example</a></div></div><div class="footer-bottom"><span>© HELSIN — تمام حقوق محفوظ است.</span><span>محصولات و قیمت‌ها نمونهٔ آموزشی‌اند ✳</span></div></footer>
+{% block assistant_widget %}{% if assistant_enabled %}{% include 'agent/widget.html' %}{% endif %}{% endblock %}
+</body></html>

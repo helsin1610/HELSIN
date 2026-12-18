@@ -1,0 +1,161 @@
+{
+ "total": 31,
+ "passed": 31,
+ "results": [
+  {
+   "check": "home loads with hero and RTL",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "all images on the home page actually load",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "catalog shows product cards",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "every product image on the catalog loads (no broken images)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "catalog filter + sort works",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "detail shows specs table and price",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "detail shows approved reviews",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "add to cart redirects to cart",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "compare table lists two products",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "login succeeds",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "coupon applied in cart",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "JS updates total when shipping changes",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "order success page shown",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "sandbox gateway is clearly labelled",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "payment marks order paid",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "order history lists orders",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "favorites page lists a product",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "assistant answers with real product cards",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "assistant shows own order status when logged in",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "assistant states demo mode",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "reset clears conversation",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "Escape closes the widget",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "customer is redirected away from dashboard",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "customer cannot open admin index",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "staff sees the dashboard",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "admin product list loads",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "admin coupons list loads",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "admin reviews list loads",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "mobile menu opens",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "no horizontal scroll on mobile product page",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "no JavaScript console errors during the run",
+   "passed": true,
+   "detail": ""
+  }
+ ]
+}

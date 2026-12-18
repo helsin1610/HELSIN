@@ -1,0 +1,9 @@
+from django.db import migrations, models
+import django.db.models.deletion
+class Migration(migrations.Migration):
+    initial = True
+    dependencies = []
+    operations = [
+        migrations.CreateModel(name='Category', fields=[('id',models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name='ID')),('name',models.CharField(max_length=100,verbose_name='نام دسته')),('slug',models.SlugField(allow_unicode=True,unique=True,verbose_name='شناسه انگلیسی'))], options={'verbose_name':'دسته‌بندی','verbose_name_plural':'دسته‌بندی‌ها','ordering':['name']}),
+        migrations.CreateModel(name='Product', fields=[('id',models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name='ID')),('name',models.CharField(max_length=180,verbose_name='نام محصول')),('slug',models.SlugField(allow_unicode=True,unique=True,verbose_name='شناسه انگلیسی')),('description',models.TextField(verbose_name='توضیحات')),('price',models.PositiveIntegerField(verbose_name='قیمت (تومان)')),('old_price',models.PositiveIntegerField(blank=True,null=True,verbose_name='قیمت قبلی (تومان)')),('image',models.ImageField(blank=True,null=True,upload_to='products/',verbose_name='تصویر محصول')),('image_url',models.URLField(blank=True,verbose_name='لینک تصویر جایگزین')),('is_featured',models.BooleanField(default=False,verbose_name='محصول ویژه')),('is_new',models.BooleanField(default=False,verbose_name='تازه رسیده')),('is_available',models.BooleanField(default=True,verbose_name='موجود است')),('created_at',models.DateTimeField(auto_now_add=True)),('category',models.ForeignKey(on_delete=django.db.models.deletion.PROTECT,related_name='products',to='products.category',verbose_name='دسته‌بندی'))], options={'verbose_name':'محصول','verbose_name_plural':'محصولات','ordering':['-is_featured','-created_at']}),
+    ]

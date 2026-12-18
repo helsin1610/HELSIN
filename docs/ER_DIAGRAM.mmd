@@ -1,0 +1,201 @@
+erDiagram
+    auth_user ||--o{ engagement_favorite : "user_id"
+    auth_user ||--o{ engagement_review : "moderated_by_id"
+    auth_user ||--o{ engagement_review : "user_id"
+    auth_user ||--o{ products_couponredemption : "user_id"
+    auth_user ||--o{ products_inventorymovement : "actor_id"
+    auth_user ||--o{ products_order : "user_id"
+    auth_user ||--o{ products_orderstatushistory : "changed_by_id"
+    products_brand ||--o{ products_product : "brand_id"
+    products_category ||--o{ products_product : "category_id"
+    products_coupon ||--o{ products_couponredemption : "coupon_id"
+    products_coupon ||--o{ products_order : "coupon_id"
+    products_order ||--o{ products_inventorymovement : "order_id"
+    products_order ||--o{ products_orderitem : "order_id"
+    products_order ||--o{ products_orderstatushistory : "order_id"
+    products_order ||--o{ products_payment : "order_id"
+    products_order ||--o| products_couponredemption : "order_id"
+    products_product ||--o{ engagement_favorite : "product_id"
+    products_product ||--o{ engagement_review : "product_id"
+    products_product ||--o{ products_inventorymovement : "product_id"
+    products_product ||--o{ products_orderitem : "product_id"
+    products_product ||--o{ products_product_related_products : "from_product_id"
+    products_product ||--o{ products_product_related_products : "to_product_id"
+    products_product ||--o{ products_productimage : "product_id"
+    auth_user {
+        integer id PK
+        varchar_128 password
+        timestamptz last_login
+        boolean is_superuser
+        varchar_150 username UK
+        varchar_150 first_name
+        varchar_150 last_name
+        varchar_254 email
+        boolean is_staff
+        boolean is_active
+        timestamptz date_joined
+    }
+    products_category {
+        bigint id PK
+        varchar_100 name
+        varchar_50 slug UK
+    }
+    products_brand {
+        bigint id PK
+        varchar_100 name UK
+        varchar_100 name_en
+        varchar_50 slug UK
+        varchar_60 country
+        text description
+        varchar_200 website
+        varchar_100 logo
+        varchar_300 data_source
+        boolean is_active
+    }
+    products_product {
+        bigint id PK
+        varchar_180 name
+        varchar_50 slug UK
+        text description
+        numeric_14_0 price
+        numeric_14_0 old_price
+        varchar_100 image
+        varchar_500 image_url
+        boolean is_featured
+        boolean is_new
+        boolean is_available
+        timestamptz created_at
+        bigint category_id FK
+        integer stock
+        varchar_200 image_alt
+        boolean is_sample_data
+        varchar_150 manufacturer
+        text search_text
+        varchar_40 sku UK
+        jsonb specifications
+        timestamptz updated_at
+        bigint brand_id FK
+    }
+    products_product_related_products {
+        bigint id PK
+        bigint from_product_id FK
+        bigint to_product_id FK
+    }
+    products_productimage {
+        bigint id PK
+        varchar_100 image
+        varchar_200 alt_text
+        smallint sort_order
+        bigint product_id FK
+    }
+    products_coupon {
+        bigint id PK
+        varchar_40 code UK
+        varchar_200 description
+        varchar_10 discount_type
+        numeric_14_0 value
+        numeric_14_0 min_order_amount
+        numeric_14_0 max_discount_amount
+        integer usage_limit
+        integer per_user_limit
+        integer times_used
+        timestamptz starts_at
+        timestamptz expires_at
+        boolean is_active
+        timestamptz created_at
+    }
+    products_couponredemption {
+        bigint id PK
+        numeric_14_0 amount
+        timestamptz created_at
+        timestamptz released_at
+        bigint coupon_id FK
+        bigint order_id FK
+        integer user_id FK
+    }
+    products_order {
+        bigint id PK
+        varchar_150 full_name
+        varchar_20 phone
+        text address
+        varchar_20 postal_code
+        varchar_20 status
+        numeric_14_0 total_price
+        timestamptz created_at
+        integer user_id FK
+        timestamptz cancelled_at
+        varchar_60 city
+        varchar_40 coupon_code
+        numeric_14_0 discount_total
+        varchar_64 idempotency_key
+        varchar_24 order_number UK
+        varchar_20 payment_status
+        varchar_60 province
+        numeric_14_0 shipping_fee
+        varchar_30 shipping_method
+        numeric_14_0 subtotal
+        timestamptz updated_at
+        bigint coupon_id FK
+    }
+    products_orderitem {
+        bigint id PK
+        varchar_180 product_name
+        numeric_14_0 unit_price
+        integer quantity
+        bigint order_id FK
+        bigint product_id FK
+        varchar_40 sku
+    }
+    products_orderstatushistory {
+        bigint id PK
+        varchar_20 from_status
+        varchar_20 to_status
+        varchar_200 note
+        timestamptz created_at
+        integer changed_by_id FK
+        bigint order_id FK
+    }
+    products_payment {
+        bigint id PK
+        uuid public_id UK
+        varchar_30 provider
+        numeric_14_0 amount
+        varchar_12 status
+        varchar_64 reference
+        varchar_200 failure_reason
+        boolean is_sandbox
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz verified_at
+        bigint order_id FK
+    }
+    products_inventorymovement {
+        bigint id PK
+        integer change
+        integer stock_after
+        varchar_20 reason
+        varchar_200 note
+        timestamptz created_at
+        integer actor_id FK
+        bigint order_id FK
+        bigint product_id FK
+    }
+    engagement_favorite {
+        bigint id PK
+        timestamptz created_at
+        bigint product_id FK
+        integer user_id FK
+    }
+    engagement_review {
+        bigint id PK
+        smallint rating
+        varchar_100 title
+        text body
+        varchar_10 status
+        boolean is_verified_purchase
+        timestamptz created_at
+        timestamptz moderated_at
+        integer moderated_by_id FK
+        bigint product_id FK
+        integer user_id FK
+    }

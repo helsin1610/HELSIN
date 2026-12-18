@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% load store_extras %}{% block title %}درگاه پرداخت آزمایشی | HELSIN{% endblock %}{% block content %}
+<section class="section-wrap page-intro"><span class="eyebrow">SANDBOX PAYMENT GATEWAY</span><h1>درگاه پرداخت آزمایشی</h1></section>
+<section class="section-wrap sandbox-box">
+<div class="sandbox-warning" role="alert"><strong>این یک درگاه آزمایشی (Sandbox) است.</strong> هیچ پرداخت واقعی انجام نمی‌شود، اطلاعات کارت بانکی دریافت نمی‌شود و هیچ مبلغی کسر نخواهد شد.</div>
+<dl class="sandbox-facts"><div><dt>سفارش</dt><dd>{{ payment.order.reference }}</dd></div><div><dt>مبلغ</dt><dd>{{ payment.amount|money }} {{ currency_label }}</dd></div><div><dt>درگاه</dt><dd>sandbox (آزمایشی)</dd></div></dl>
+<div class="sandbox-actions">
+<form method="post" action="{% url 'products:sandbox_callback' payment.public_id %}">{% csrf_token %}<input type="hidden" name="outcome" value="success"><input type="hidden" name="signature" value="{{ success_signature }}"><button class="button button-dark" type="submit">شبیه‌سازی پرداخت موفق</button></form>
+<form method="post" action="{% url 'products:sandbox_callback' payment.public_id %}">{% csrf_token %}<input type="hidden" name="outcome" value="failure"><input type="hidden" name="signature" value="{{ failure_signature }}"><button class="button button-outline" type="submit">شبیه‌سازی پرداخت ناموفق</button></form>
+</div>
+<p><a class="underlined-link" href="{% url 'products:order_detail' payment.order_id %}">بازگشت به سفارش</a></p>
+</section>{% endblock %}

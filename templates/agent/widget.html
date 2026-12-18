@@ -1,0 +1,25 @@
+{% load static %}<link rel="stylesheet" href="{% static 'css/assistant.css' %}"><script defer src="{% static 'js/assistant.js' %}"></script>
+<div id="helsin-assistant" class="assistant{% if inline %} assistant-inline{% endif %}" data-inline="{% if inline %}1{% else %}0{% endif %}"
+     data-chat-url="{% url 'agent:api_chat' %}" data-reset-url="{% url 'agent:api_reset' %}" data-history-url="{% url 'agent:api_history' %}">
+{% csrf_token %}
+{% if not inline %}<button type="button" class="assistant-launcher" aria-expanded="false" aria-controls="assistant-panel"><span aria-hidden="true">✳</span> دستیار هلسین</button>{% endif %}
+<section id="assistant-panel" class="assistant-panel" {% if not inline %}hidden{% endif %} role="{% if inline %}region{% else %}dialog{% endif %}" aria-label="دستیار خرید هلسین">
+  <header class="assistant-header">
+    <div><strong>دستیار هلسین</strong><span class="assistant-mode" data-mode-label>در حال بارگذاری…</span></div>
+    <div class="assistant-header-actions"><button type="button" class="assistant-reset" title="شروع گفتگوی جدید و پاک‌کردن تاریخچه">گفتگوی جدید</button>{% if not inline %}<button type="button" class="assistant-close" aria-label="بستن دستیار">✕</button>{% endif %}</div>
+  </header>
+  <p class="assistant-privacy">گفتگوها فقط در نشست مرورگر تو نگه‌داری می‌شوند و با «گفتگوی جدید» یا خروج پاک می‌شوند. اطلاعات شخصی و کارت بانکی را اینجا ننویس.</p>
+  <div class="assistant-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+  <div class="assistant-chips" aria-label="پیشنهادهای سریع">
+    <button type="button" class="assistant-chip" data-text="یک سرم زیر ۷۰۰ هزار تومان پیشنهاد بده">سرم زیر ۷۰۰ هزار</button>
+    <button type="button" class="assistant-chip" data-text="محصولات آرایشی موجود را نشان بده">آرایشی موجود</button>
+    <button type="button" class="assistant-chip" data-text="هزینه ارسال چقدر است؟">هزینه ارسال</button>
+    <button type="button" class="assistant-chip" data-text="چطور خرید کنم؟">راهنمای خرید</button>
+  </div>
+  <form class="assistant-form" autocomplete="off">
+    <label class="sr-only" for="assistant-input{% if inline %}-inline{% endif %}">پیام شما به دستیار</label>
+    <textarea id="assistant-input{% if inline %}-inline{% endif %}" class="assistant-input" rows="1" maxlength="500" placeholder="سؤالت را بنویس…" required></textarea>
+    <button type="submit" class="assistant-send">ارسال</button>
+  </form>
+</section>
+</div>

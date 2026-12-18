@@ -1,0 +1,4 @@
+# Optional tooling (not needed to run the store)
+-r requirements.txt
+playwright==1.64.1      # scripts/ui_workflow_check.py drives the system Edge/Chrome (no browser download needed)
+pip-audit               # dependency vulnerability scan: pip-audit -r requirements.txt

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% load store_extras %}{% block title %}سفارش ثبت شد | HELSIN{% endblock %}{% block content %}<section class="section-wrap empty-state order-success"><span>✓</span><span class="eyebrow">ORDER RECEIVED</span><h1>سفارش تو ثبت شد</h1><p>شماره سفارش: <strong>{{ order.reference }}</strong></p><p>مبلغ: {{ order.total_price|money }} {{ currency_label }}</p><p>وضعیت: {{ order.get_status_display }} · پرداخت: {{ order.get_payment_status_display }}</p>
+<div class="success-actions">
+{% if order.can_pay and sandbox_enabled %}<form method="post" action="{% url 'products:payment_start' order.id %}" class="inline-form">{% csrf_token %}<button class="button button-dark" type="submit">پرداخت آزمایشی (Sandbox)</button></form>{% endif %}
+<a class="button button-outline" href="{% url 'products:order_detail' order.id %}">جزئیات سفارش</a>
+<a class="button button-outline" href="{% url 'products:my_orders' %}">مشاهده سفارش‌ها</a></div>
+{% if order.can_pay and sandbox_enabled %}<small class="sandbox-note">پرداخت آزمایشی، پرداخت واقعی نیست و هیچ مبلغی کسر نمی‌شود.</small>{% endif %}
+</section>{% endblock %}

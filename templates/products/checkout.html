@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% load store_extras %}{% block title %}ثبت سفارش | HELSIN{% endblock %}{% block content %}<section class="section-wrap page-intro"><span class="eyebrow">CHECKOUT</span><h1>اطلاعات ارسال</h1><p>برای ثبت سفارش، اطلاعات زیر را کامل کن.</p></section>
+<section class="section-wrap checkout-layout">
+<form method="post" class="checkout-form" novalidate>{% csrf_token %}
+<input type="hidden" name="checkout_token" value="{{ checkout_token }}">
+<input type="hidden" name="expected_total" value="{{ quote.total|stringformat:'d' }}" id="expected-total">
+<label>نام و نام خانوادگی *<input name="full_name" required autocomplete="name" value="{{ form.full_name.value|default:'' }}"></label>
+<label>شماره تماس *<input name="phone" required inputmode="tel" autocomplete="tel" maxlength="25" placeholder="۰۹۱۲۳۴۵۶۷۸۹" value="{{ form.phone.value|default:'' }}"></label>
+<div class="field-pair"><label>استان<input name="province" maxlength="60" autocomplete="address-level1" value="{{ form.province.value|default:'' }}"></label><label>شهر<input name="city" maxlength="60" autocomplete="address-level2" value="{{ form.city.value|default:'' }}"></label></div>
+<label>نشانی کامل *<textarea name="address" rows="4" required autocomplete="street-address">{{ form.address.value|default:'' }}</textarea></label>
+<label>کد پستی (۱۰ رقم)<input name="postal_code" inputmode="numeric" maxlength="20" autocomplete="postal-code" value="{{ form.postal_code.value|default:'' }}"></label>
+<fieldset class="shipping-options"><legend>روش ارسال</legend>{% for method in shipping_options %}<label class="radio-row"><input type="radio" name="shipping_method" value="{{ method.code }}" data-total="{{ method.total|stringformat:'d' }}" data-fee="{{ method.fee|money }}" data-total-label="{{ method.total|money }}" {% if selected_shipping == method.code %}checked{% endif %}><span>{{ method.title }}</span><strong>{% if method.fee %}{{ method.fee|money }} {{ currency_label }}{% else %}رایگان{% endif %}</strong></label>{% endfor %}<small>هزینه‌های ارسال، مقادیر نمونهٔ آموزشی هستند و نه تعرفهٔ واقعی شرکت‌های حمل.</small></fieldset>
+<button class="button button-dark" type="submit">ثبت نهایی سفارش</button>
+</form>
+<aside class="cart-summary" aria-label="خلاصه سفارش"><h2>خلاصه سفارش</h2>{% for line in lines %}<p>{{ line.product.name }} × {{ line.quantity|fa_digits }} <strong>{{ line.line_total|money }} {{ currency_label }}</strong></p>{% endfor %}<hr>
+<p><span>جمع اقلام</span><strong>{{ quote.subtotal|money }} {{ currency_label }}</strong></p>
+{% if quote.discount %}<p class="discount-line"><span>تخفیف ({{ coupon_code }})</span><strong>−{{ quote.discount|money }} {{ currency_label }}</strong></p>{% endif %}
+<p><span>هزینه ارسال</span><strong id="summary-shipping">{% if quote.shipping_fee %}{{ quote.shipping_fee|money }} {{ currency_label }}{% else %}رایگان{% endif %}</strong></p><hr>
+<p class="grand-total"><span>مبلغ کل</span><strong id="summary-total">{{ quote.total|money }} {{ currency_label }}</strong></p><small>این نسخه آموزشی درگاه پرداخت واقعی ندارد؛ سفارش ثبت می‌شود و سپس می‌توانی پرداخت آزمایشی (Sandbox) را امتحان کنی.</small></aside></section>{% endblock %}
+{% block extra_head %}{% load static %}<script defer src="{% static 'js/checkout.js' %}"></script>{% endblock %}

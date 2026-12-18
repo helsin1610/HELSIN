@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% load store_extras %}{% block title %}مقایسهٔ محصولات | HELSIN{% endblock %}{% block content %}
+<section class="section-wrap page-intro"><span class="eyebrow">COMPARE</span><h1>مقایسهٔ محصولات</h1><p>حداکثر {{ 4|fa_digits }} محصول را کنار هم ببین.</p></section>
+<section class="section-wrap compare-page">{% if products %}
+<div class="compare-scroll"><table class="compare-table"><caption class="sr-only">مقایسه قیمت، برند، موجودی و مشخصات</caption>
+<thead><tr><th scope="col"><span class="sr-only">ویژگی</span></th>{% for p in products %}<th scope="col"><a href="{{ p.get_absolute_url }}">{% if p.image_src %}<img src="{{ p.image_src }}" alt="{{ p.image_description }}" loading="lazy" width="120" height="150">{% endif %}<span>{{ p.name }}</span></a><form method="post" action="{% url 'engagement:compare_remove' p.id %}">{% csrf_token %}<button class="text-button danger-action" type="submit">حذف</button></form></th>{% endfor %}</tr></thead>
+<tbody>
+<tr><th scope="row">قیمت</th>{% for p in products %}<td><strong>{{ p.price|money }} {{ currency_label }}</strong>{% if p.old_price %}<br><del>{{ p.old_price|money }}</del>{% endif %}</td>{% endfor %}</tr>
+<tr><th scope="row">برند</th>{% for p in products %}<td>{{ p.brand.name|default:'—' }}</td>{% endfor %}</tr>
+<tr><th scope="row">دسته‌بندی</th>{% for p in products %}<td>{{ p.category.name }}</td>{% endfor %}</tr>
+<tr><th scope="row">موجودی</th>{% for p in products %}<td>{% if p.stock > 0 %}<span class="stock-yes">موجود</span>{% else %}<span class="stock-no">ناموجود</span>{% endif %}</td>{% endfor %}</tr>
+<tr><th scope="row">امتیاز</th>{% for p in products %}<td>{% if p.review_count %}{{ p.avg_rating|stars }} {{ p.avg_rating|floatformat:1|fa_digits }}{% else %}—{% endif %}</td>{% endfor %}</tr>
+{% for row in spec_rows %}<tr><th scope="row">{{ row.key }}</th>{% for value in row.values %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+<form method="post" action="{% url 'engagement:compare_clear' %}">{% csrf_token %}<button class="button button-outline small-button" type="submit">پاک کردن فهرست مقایسه</button></form>
+{% else %}<div class="empty-state"><span>⇄</span><h2>فهرست مقایسه خالی است</h2><p>روی «مقایسه» کنار محصولات بزن تا اینجا کنار هم قرار بگیرند.</p><a class="button button-dark" href="{% url 'products:catalog' %}">رفتن به فروشگاه</a></div>{% endif %}
+</section>{% endblock %}

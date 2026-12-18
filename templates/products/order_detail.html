@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load store_extras %}{% block title %}سفارش {{ order.reference }} | HELSIN{% endblock %}{% block content %}
+<section class="section-wrap page-intro"><span class="eyebrow">ORDER DETAILS</span><h1>سفارش {{ order.reference }}</h1><p>ثبت‌شده در {{ order.created_at|date:'Y/m/d - H:i' }}</p></section>
+<section class="section-wrap order-detail">
+<div class="order-detail-main">
+<h2>اقلام سفارش</h2>
+<table class="order-table"><thead><tr><th scope="col">محصول</th><th scope="col">قیمت واحد</th><th scope="col">تعداد</th><th scope="col">جمع</th></tr></thead><tbody>{% for item in order.items.all %}<tr><td>{{ item.product_name }}{% if item.sku %}<br><small>{{ item.sku }}</small>{% endif %}</td><td>{{ item.unit_price|money }}</td><td>{{ item.quantity|fa_digits }}</td><td>{{ item.line_total|money }}</td></tr>{% endfor %}</tbody></table>
+<h2>تاریخچهٔ وضعیت</h2>
+<ol class="status-timeline">{% for h in order.status_history.all %}<li><strong>{% if h.to_status == 'pending' %}در انتظار بررسی{% elif h.to_status == 'processing' %}در حال آماده‌سازی{% elif h.to_status == 'sent' %}ارسال‌شده{% elif h.to_status == 'completed' %}تکمیل‌شده{% else %}لغوشده{% endif %}</strong> <time datetime="{{ h.created_at|date:'c' }}">{{ h.created_at|date:'Y/m/d H:i' }}</time>{% if h.note %}<small> — {{ h.note }}</small>{% endif %}</li>{% empty %}<li>اطلاعاتی ثبت نشده است.</li>{% endfor %}</ol>
+</div>
+<aside class="cart-summary" aria-label="خلاصه مالی">
+<h2>خلاصه مالی</h2>
+<p><span>وضعیت سفارش</span><strong>{{ order.get_status_display }}</strong></p>
+<p><span>وضعیت پرداخت</span><strong class="payment-chip pay-{{ order.payment_status }}">{{ order.get_payment_status_display }}</strong></p>
+<hr>
+<p><span>جمع اقلام</span><strong>{{ order.subtotal|money }} {{ currency_label }}</strong></p>
+{% if order.discount_total %}<p class="discount-line"><span>تخفیف{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %}</span><strong>−{{ order.discount_total|money }} {{ currency_label }}</strong></p>{% endif %}
+<p><span>هزینه ارسال</span><strong>{% if order.shipping_fee %}{{ order.shipping_fee|money }} {{ currency_label }}{% else %}رایگان{% endif %}</strong></p>
+<hr><p class="grand-total"><span>مبلغ کل</span><strong>{{ order.total_price|money }} {{ currency_label }}</strong></p>
+<h3>گیرنده</h3><p>{{ order.full_name }}<br><bdi>{{ order.phone }}</bdi><br>{% if order.province %}{{ order.province }}، {% endif %}{% if order.city %}{{ order.city }}<br>{% endif %}{{ order.address }}{% if order.postal_code %}<br>کد پستی: <bdi>{{ order.postal_code }}</bdi>{% endif %}</p>
+{% if order.can_pay and sandbox_enabled %}<form method="post" action="{% url 'products:payment_start' order.id %}">{% csrf_token %}<button class="button button-dark" type="submit">پرداخت آزمایشی (Sandbox)</button></form>{% endif %}
+{% if order.can_customer_cancel %}<form method="post" action="{% url 'products:order_cancel' order.id %}" data-confirm="سفارش لغو شود؟">{% csrf_token %}<button class="button button-outline danger-button" type="submit">لغو سفارش</button></form>{% endif %}
+{% if payments %}<h3>پرداخت‌ها</h3>{% for pay in payments %}<p class="payment-row">{{ pay.created_at|date:'Y/m/d H:i' }} · {{ pay.get_status_display }}{% if pay.is_sandbox %} <span class="sandbox-chip">آزمایشی</span>{% endif %}</p>{% endfor %}{% endif %}
+</aside></section>{% endblock %}

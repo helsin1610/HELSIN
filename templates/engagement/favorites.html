@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% load store_extras %}{% block title %}علاقه‌مندی‌ها | HELSIN{% endblock %}{% block content %}
+<section class="section-wrap page-intro"><span class="eyebrow">YOUR WISHLIST</span><h1>علاقه‌مندی‌های من</h1><p>محصولاتی که برای بعد کنار گذاشته‌ای.</p></section>
+<section class="section-wrap catalog-section"><div class="product-grid catalog-grid">{% for product in products %}{% include 'products/partials/product_card.html' with product=product %}{% empty %}<div class="empty-state"><span>♡</span><h3>هنوز محصولی را به علاقه‌مندی‌ها اضافه نکرده‌ای</h3><p>روی ♡ کنار هر محصول بزن تا اینجا ذخیره شود.</p><a class="button button-dark" href="{% url 'products:catalog' %}">رفتن به فروشگاه</a></div>{% endfor %}</div></section>{% endblock %}

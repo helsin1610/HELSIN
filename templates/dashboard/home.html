@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% load store_extras %}{% block title %}داشبورد مدیریتی | HELSIN{% endblock %}
+{% block extra_head %}{% load static %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block assistant_widget %}{% endblock %}
+{% block content %}
+<section class="section-wrap page-intro"><span class="eyebrow">STORE ANALYTICS</span><h1>داشبورد مدیریتی</h1><p>گزارش {{ period_label }} · فقط برای کارکنان فروشگاه</p></section>
+<section class="section-wrap dash">
+<form method="get" class="dash-period" aria-label="بازهٔ گزارش">
+  <label>بازه<select name="period"><option value="today" {% if period_key == 'today' %}selected{% endif %}>امروز</option><option value="7d" {% if period_key == '7d' %}selected{% endif %}>۷ روز گذشته</option><option value="30d" {% if period_key == '30d' %}selected{% endif %}>۳۰ روز گذشته</option><option value="custom" {% if period_key == 'custom' %}selected{% endif %}>بازهٔ دلخواه</option></select></label>
+  <label>از<input type="date" name="from" value="{{ date_from }}"></label><label>تا<input type="date" name="to" value="{{ date_to }}"></label>
+  <button class="button button-dark small-button" type="submit">نمایش</button><a class="underlined-link" href="{% url 'admin:index' %}">پنل مدیریت Django</a>
+</form>
+
+<div class="kpi-grid">
+  <div class="kpi"><span>تعداد سفارش (غیر لغوشده)</span><strong>{{ summary.order_count|fa_digits }}</strong></div>
+  <div class="kpi"><span>فروش ثبت‌شده</span><strong>{{ summary.booked_sales|money }} <small>{{ currency_label }}</small></strong></div>
+  <div class="kpi"><span>فروش پرداخت‌شده</span><strong>{{ summary.paid_sales|money }} <small>{{ currency_label }}</small></strong><em>{{ summary.paid_count|fa_digits }} سفارش</em></div>
+  <div class="kpi"><span>میانگین سفارش</span><strong>{{ summary.average_order|money }} <small>{{ currency_label }}</small></strong></div>
+  <div class="kpi"><span>مجموع تخفیف‌ها</span><strong>{{ summary.discounts|money }}</strong></div>
+  <div class="kpi"><span>سفارش‌های لغوشده</span><strong>{{ summary.cancelled_count|fa_digits }}</strong></div>
+</div>
+<p class="dash-note">«فروش ثبت‌شده» مجموع مبلغ سفارش‌های غیرلغوشده است؛ «فروش پرداخت‌شده» فقط سفارش‌هایی را می‌شمارد که پرداخت آن‌ها تأیید شده است (پرداخت‌ها آزمایشی‌اند).</p>
+
+<div class="dash-grid">
+<div class="dash-card"><h2>فروش روزانه</h2>{% if daily %}<ol class="bar-chart" aria-label="نمودار فروش روزانه">{% for d in daily %}<li><span class="bar" style="height: {{ d.height }}%" title="{{ d.day }}: {{ d.amount|money }}"></span><small>{{ d.day|date:'m/d' }}</small></li>{% endfor %}</ol>{% else %}<p class="soft-note">در این بازه سفارشی ثبت نشده است.</p>{% endif %}</div>
+<div class="dash-card"><h2>وضعیت سفارش‌ها (بازه)</h2><table class="dash-table"><thead><tr><th scope="col">وضعیت</th><th scope="col">تعداد</th><th scope="col">مبلغ</th></tr></thead><tbody>{% for s in statuses %}<tr><td>{{ s.label }}</td><td>{{ s.count|fa_digits }}</td><td>{{ s.amount|money }}</td></tr>{% endfor %}</tbody></table>
+<p class="dash-note">همین الان: در انتظار بررسی {{ open_counts.pending|fa_digits }} · در حال آماده‌سازی {{ open_counts.processing|fa_digits }} · ارسال‌شده {{ open_counts.sent|fa_digits }} · تکمیل‌شده {{ open_counts.completed|fa_digits }}</p></div>
+<div class="dash-card"><h2>پرفروش‌ترین محصولات</h2>{% if best_sellers %}<table class="dash-table"><thead><tr><th scope="col">محصول</th><th scope="col">تعداد</th><th scope="col">درآمد</th></tr></thead><tbody>{% for b in best_sellers %}<tr><td>{{ b.product_name }}</td><td>{{ b.units|fa_digits }}</td><td>{{ b.revenue|money }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="soft-note">فروشی در این بازه نیست.</p>{% endif %}</div>
+<div class="dash-card"><h2>پرداخت‌ها</h2>{% if payments %}<table class="dash-table"><tbody>{% for p in payments %}<tr><td>{{ p.label }}</td><td>{{ p.count|fa_digits }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="soft-note">—</p>{% endif %}</div>
+<div class="dash-card"><h2>موجودی کم (≤ {{ low_stock_threshold|fa_digits }})</h2>{% if low_stock %}<table class="dash-table"><tbody>{% for p in low_stock %}<tr><td><a href="{% url 'admin:products_product_change' p.pk %}">{{ p.name }}</a></td><td>{{ p.stock|fa_digits }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="soft-note">محصولی با موجودی کم نداریم.</p>{% endif %}</div>
+<div class="dash-card"><h2>محصولات ناموجود</h2>{% if out_of_stock %}<ul class="plain-list">{% for p in out_of_stock %}<li><a href="{% url 'admin:products_product_change' p.pk %}">{{ p.name }}</a></li>{% endfor %}</ul>{% else %}<p class="soft-note">همهٔ محصولات فعال موجودند.</p>{% endif %}</div>
+<div class="dash-card dash-wide"><h2>آخرین سفارش‌ها</h2>{% if recent_orders %}<table class="dash-table"><thead><tr><th scope="col">شماره</th><th scope="col">مشتری</th><th scope="col">مبلغ</th><th scope="col">وضعیت</th><th scope="col">پرداخت</th><th scope="col">زمان</th></tr></thead><tbody>{% for o in recent_orders %}<tr><td><a href="{% url 'admin:products_order_change' o.pk %}">{{ o.reference }}</a></td><td>{{ o.user.username }}</td><td>{{ o.total_price|money }}</td><td>{{ o.get_status_display }}</td><td>{{ o.get_payment_status_display }}</td><td>{{ o.created_at|date:'Y/m/d H:i' }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="soft-note">سفارشی ثبت نشده است.</p>{% endif %}</div>
+<div class="dash-card dash-wide"><h2>آخرین گردش‌های موجودی</h2>{% if movements %}<table class="dash-table"><thead><tr><th scope="col">محصول</th><th scope="col">تغییر</th><th scope="col">موجودی پس از تغییر</th><th scope="col">دلیل</th><th scope="col">زمان</th></tr></thead><tbody>{% for m in movements %}<tr><td>{{ m.product.name }}</td><td dir="ltr">{{ m.change }}</td><td>{{ m.stock_after|fa_digits }}</td><td>{{ m.get_reason_display }}</td><td>{{ m.created_at|date:'Y/m/d H:i' }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="soft-note">—</p>{% endif %}</div>
+</div>
+</section>{% endblock %}

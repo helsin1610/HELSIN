@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% load store_extras %}{% block title %}فروشگاه | HELSIN{% endblock %}{% block content %}
+<section class="catalog-hero"><span class="eyebrow">THE BEAUTY DEPARTMENT</span><h1>چیزهای خوب،<br><em>برای خودِ تو.</em></h1><p>مجموعه‌ای انتخاب‌شده برای مراقبت، رنگ و حال خوب.</p></section>
+<section class="section-wrap catalog-section">
+<form class="catalog-toolbar catalog-filters" method="get" action="{% url 'products:catalog' %}" role="search" aria-label="جست‌وجو و فیلتر محصولات">
+<label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ query }}" maxlength="100" placeholder="دنبال چه چیزی می‌گردی؟" aria-label="جست‌وجو در محصولات"></label>
+<select name="category" aria-label="دسته‌بندی"><option value="">همه دسته‌ها</option>{% for cat in categories %}<option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}</select>
+<select name="brand" aria-label="برند"><option value="">همه برندها</option>{% for b in brands %}<option value="{{ b.slug }}" {% if selected_brand == b.slug %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>
+<label class="price-field"><span>از</span><input type="text" inputmode="numeric" name="min_price" value="{{ min_price }}" maxlength="20" placeholder="حداقل قیمت" aria-label="حداقل قیمت (تومان)"></label>
+<label class="price-field"><span>تا</span><input type="text" inputmode="numeric" name="max_price" value="{{ max_price }}" maxlength="20" placeholder="حداکثر قیمت" aria-label="حداکثر قیمت (تومان)"></label>
+<select name="availability" aria-label="موجودی">{% for value, label in availability_choices %}<option value="{{ value }}" {% if availability == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<select name="sort" aria-label="مرتب‌سازی">{% for value, label in sort_choices %}<option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<button class="button button-dark" type="submit">اعمال فیلتر</button>
+</form>
+<div class="catalog-result-line"><span>{{ total_count|fa_digits }} محصول برای کشف</span><span>CURATED BY HELSIN ✳</span></div>
+<div class="product-grid catalog-grid">{% for product in products %}{% include 'products/partials/product_card.html' with product=product %}{% empty %}<div class="empty-state"><span>⌕</span><h3>چیزی پیدا نکردیم</h3><p>عبارت جست‌وجو یا فیلترها را تغییر بده؛ شاید انتخاب بعدی‌ات همین نزدیکی باشد.</p><a class="button button-outline" href="{% url 'products:catalog' %}">نمایش همه محصولات</a></div>{% endfor %}</div>
+{% if page.has_other_pages %}{% querystring_without request.GET 'page' as qs %}<nav class="pagination" aria-label="صفحه‌بندی">{% if page.has_previous %}<a href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ page.previous_page_number }}" rel="prev">« قبلی</a>{% endif %}<span class="pagination-current">صفحه {{ page.number|fa_digits }} از {{ page.paginator.num_pages|fa_digits }}</span>{% if page.has_next %}<a href="?{% if qs %}{{ qs }}&amp;{% endif %}page={{ page.next_page_number }}" rel="next">بعدی »</a>{% endif %}</nav>{% endif %}
+</section>{% endblock %}

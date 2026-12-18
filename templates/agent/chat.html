@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}دستیار هلسین | HELSIN{% endblock %}{% block content %}
+<section class="section-wrap page-intro"><span class="eyebrow">HELSIN ASSISTANT</span><h1>دستیار خرید هلسین</h1>
+<p>{% if agent_mode == 'llm' %}دستیار به یک مدل زبانی متصل است و فقط از اطلاعات زندهٔ فروشگاه استفاده می‌کند.{% else %}این دستیار در <strong>حالت نمایشی محلی</strong> کار می‌کند: به مدل زبانی خارجی وصل نیست و پاسخ‌ها با قواعد ثابت و از دادهٔ واقعی کاتالوگ ساخته می‌شوند.{% endif %}</p></section>
+<section class="section-wrap assistant-page">{% include 'agent/widget.html' with inline=True %}</section>
+{% endblock %}
+{% block assistant_widget %}{% endblock %}

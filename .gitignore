@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.idea/
+.vscode/
+
+# local data and secrets -- never commit
+.env
+db.sqlite3
+backups/
+media/
+logs/
+staticfiles/
+*.log
+*.dump
+demo_accounts.json

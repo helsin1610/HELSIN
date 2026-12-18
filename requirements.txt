@@ -1,0 +1,5 @@
+# HELSIN runtime dependencies (versions the test-suite was executed with)
+Django==5.2.17
+Pillow==13.0.0
+psycopg[binary]==3.3.8
+djangorestframework==3.18.3
